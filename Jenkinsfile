@@ -13,11 +13,6 @@ pipeline {
 
 
     stages {
-        stage('Initialize') {
-            steps {
-                bat 'echo Pipeline started'
-            }
-        }
 
         stage('Checkout') {
             steps {
