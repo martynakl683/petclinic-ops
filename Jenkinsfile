@@ -36,11 +36,12 @@ pipeline {
                     }
                 }
             }
-        }
             post {
                 always {
                     junit testResults: 'app/target/surefire-reports/*.xml', allowEmptyResults: true
                 }
             }
+        }
+            
     }
 }
