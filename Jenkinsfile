@@ -24,48 +24,23 @@ pipeline {
                 git url: 'https://github.com/spring-projects/spring-petclinic.git', branch: 'main'
             }
         }
-
         stage('Build') {
             steps {
-                bat '.\\mvnw.cmd clean package'
+                dir('app') {
+                    script {
+                        if (isUnix()) {
+                            sh 'sh ./mvnw -B "-Dtest=!PostgresIntegrationTests,!MySqlIntegrationTests" clean package'
+                        } else {
+                            bat 'mvnw.cmd -B "-Dtest=!PostgresIntegrationTests,!MySqlIntegrationTests" clean package'
+                        }
+                    }
+                }
             }
         }
-
-        stage('Test') {
-            steps {
-                bat '.\\mvnw.cmd test'
-            }
             post {
                 always {
-                    junit 'target\\surefire-reports\\*.xml' // Publikuje raport wyników testu JUnit
+                    junit testResults: 'app/target/surefire-reports/*.xml', allowEmptyResults: true
                 }
             }
-    stage('Environment') {
-    steps {
-        script {
-            runCommand('java -version')
-            runCommand('docker version')
-        }
-    }
-}
-            stage('Build') {
-    steps {
-        dir('app') {
-            script {
-                if (isUnix()) {
-                    sh 'sh ./mvnw -B "-Dtest=!PostgresIntegrationTests,!MySqlIntegrationTests" clean package'
-                } else {
-                    bat 'mvnw.cmd -B "-Dtest=!PostgresIntegrationTests,!MySqlIntegrationTests" clean package'
-                }
-            }
-        }
-    }
-    post {
-        always {
-            junit testResults: 'app/target/surefire-reports/*.xml', allowEmptyResults: true
-        }
-    }
-}
-        }
     }
 }
